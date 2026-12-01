@@ -13,7 +13,17 @@ This simulation acts as the client environment, capturing visual data (such as c
 
 **Note:** The collected Franka FR3 manipulation dataset (formatted for LeRobot and π₀ fine-tuning) will be published on Hugging Face soon.
 
+## Prerequisites & System Requirements
+
+* **Unity Editor:** Unity `2022.1` (or newer compatible 2022.x LTS release)
+* **Physics & IK:** Built-in `ArticulationBody` physics and [OpenIK](https://github.com/MohammadWasil/openik-unity) (included in the project)
+* **Operating System:** Windows 10/11 (recommended for running the local Unity client and TCP-to-WebSocket bridge)
+* **Inference Backend (Part 2 only):**
+  * Python `3.10+` on your local machine for the lightweight `openpi-client` bridge
+  * Access to a cloud/remote Linux GPU (e.g., RTX 4090 with ≥22 GiB VRAM) running the policy server from [Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline](https://github.com/MohammadWasil/Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline)
+
 ---
+<Br/>
 
 # Part 1: Synthetic Data Generation
 
@@ -185,6 +195,8 @@ Because Unity's `ArticulationBody` physics engine overrides direct `Transform` r
 2. Select the `EpisodeManager` GameObject in the Hierarchy and set **Total Episodes** to the number of episodes you want to record in `EpisodeManager.cs`.
 3. In `DataLogger.cs`, set your **Output Directory**.
 4. Press **Play** to start generating data.
+<Br/>
+<Br/>
 
 # Part 2 : VLA Model Inference
 
@@ -195,7 +207,7 @@ This part runs closed-loop inference with the fine-tuned $\pi_0$ model inside Un
 1. **Start the Policy Server:** Ensure the WebSocket policy server (`scripts/serve_fr3_policy.py`) is running on your cloud GPU (see [Part 1](https://github.com/MohammadWasil/Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline#closed-loop-training-and-inference-guide-cloud-gpu--local-windows-unity) of the pipeline repo).
 2. **Setup Local Bridge:** Clone [Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline](https://github.com/MohammadWasil/Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline) on your local machine and follow [Part 2: Local Windows Machine (Bridge & Unity3D)](https://github.com/MohammadWasil/Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline#part-2-local-windows-machine-bridge--unity3d) to start the SSH tunnel and local TCP-to-WebSocket bridge (port `5005`).
 3. **Run Simulation:** Open `vla_pi0_model_inference.unity` in Unity and press **Play** once the local bridge prints `"Waiting for Unity simulation on 127.0.0.1:5005 ..."`.
-
+<Br/>
 
 # Citation
 
