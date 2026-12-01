@@ -2542,7 +2542,7 @@ Transform:
   - {fileID: 218062287}
   - {fileID: 1321640063}
   m_Father: {fileID: 0}
-  m_RootOrder: 4
+  m_RootOrder: 3
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &207024082
 MonoBehaviour:
@@ -6012,7 +6012,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 8
+  m_RootOrder: 7
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &439784150
 GameObject:
@@ -17170,99 +17170,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   geometryType: 2
---- !u!1 &1215242693
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1215242695}
-  - component: {fileID: 1215242694}
-  - component: {fileID: 1215242696}
-  m_Layer: 0
-  m_Name: EpisodeManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1215242694
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1215242693}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa0fbfa566c3e574694919253505fe81, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ikTarget: {fileID: 1282424711}
-  endEffectorTCP: {fileID: 930230081}
-  ballRigidbody: {fileID: 297409541}
-  dropperPlatform: {fileID: 2101280834}
-  spawnAreaBox: {fileID: 35854336}
-  dataLogger: {fileID: 1215242696}
-  leftFinger: {fileID: 1309711270}
-  rightFinger: {fileID: 516839832}
-  fingerOpenTarget: 0.04
-  fingerClosedTarget: 0.0365
-  attachBallOnGrasp: 1
-  homeHoverPos: {x: 0, y: 0.65, z: 0.7}
-  minDistanceFromPlatform: 0.25
-  preGraspHeight: 0.25
-  liftHeight: 0.35
-  placeHeightOffset: 0.085
-  moveSpeed: 0.35
-  totalEpisodes: 300
-  currentEpisode: 0
-  successfulEpisodes: 0
-  currentStage: Initializing
-  leftPointLight: {fileID: 242793947}
-  rightPointLight: {fileID: 512814020}
---- !u!4 &1215242695
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1215242693}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_RootOrder: 3
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1215242696
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1215242693}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 426e694e2cefc4c478982e178c98e571, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  wristCamera: {fileID: 766430709}
-  exteriorCamera: {fileID: 749488440}
-  imageWidth: 224
-  imageHeight: 224
-  robotRoot: {fileID: 207024080}
-  leftFinger: {fileID: 1309711270}
-  rightFinger: {fileID: 516839832}
-  outputDirectory: D:/ML/RobotLearning/dataset_fr3_pick_place
-  languagePrompt: pick up the red ball and place it on the green platform
-  recordHz: 15
-  isRecording: 0
-  recordedStepCount: 0
-  savedEpisodesCount: 0
 --- !u!1 &1216296660
 GameObject:
   m_ObjectHideFlags: 0
@@ -19379,7 +19286,7 @@ Transform:
   - {fileID: 1247020948}
   - {fileID: 961053955}
   m_Father: {fileID: 0}
-  m_RootOrder: 5
+  m_RootOrder: 4
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1337919231
 MonoBehaviour:
@@ -26244,7 +26151,7 @@ Transform:
   - {fileID: 351333354}
   - {fileID: 940068116}
   m_Father: {fileID: 0}
-  m_RootOrder: 7
+  m_RootOrder: 6
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1857150976
 GameObject:
@@ -28561,7 +28468,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 6
+  m_RootOrder: 5
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2028428222
 GameObject:
