@@ -7,7 +7,7 @@ public class MedicalApplicationEpisodeManager : MonoBehaviour
     public Transform ikTarget;                  // The target GameObject driven by OpenIK
     public Transform endEffectorTCP;            // fr3_hand_tcp on the real physics fr3
     public SurgicalTaskSelector taskSelector;   // Drag your SurgicalTaskSelector here
-    //public DataLogger dataLogger;             // Refer to Data Logger
+    public DataLogger dataLogger;             // Refer to Data Logger
 
     [Header("Gripper Articulation Drives (Real FR3)")]
     public ArticulationBody leftFinger;         // fr3_leftfinger
@@ -34,7 +34,7 @@ public class MedicalApplicationEpisodeManager : MonoBehaviour
     private float ballRestY;
     private float fingerClosedTarget;
 
-    private Quaternion topDownRotation = Quaternion.Euler(180f, 0f, 0f);
+    private Quaternion topDownRotation = Quaternion.Euler(180f, 45f, 0f);
 
     void Start()
     {
@@ -69,7 +69,7 @@ public class MedicalApplicationEpisodeManager : MonoBehaviour
             yield return new WaitForSeconds(0.25f);
 
             // Start the recording
-            //if (dataLogger != null) dataLogger.BeginEpisode();
+            if (dataLogger != null) dataLogger.BeginEpisode();
 
             // 2. Pre-Grasp (Hover directly above the selected instrument)
             currentStage = "Pre-Grasp";
@@ -139,7 +139,7 @@ public class MedicalApplicationEpisodeManager : MonoBehaviour
             yield return new WaitForSeconds(0.3f);
 
             bool success = CheckPlacementSuccess();
-            //if (dataLogger != null) dataLogger.EndEpisode(success);
+            if (dataLogger != null) dataLogger.EndEpisode(success);
 
             if (success)
             {

@@ -10,8 +10,11 @@ public class DataLogger : MonoBehaviour
     [Header("Cameras (224x224 for Pi-0)")]
     public Camera wristCamera;              // Drag wrist_camera here
     public Camera exteriorCamera;           // Drag exterior_camera_1 here
-    public int imageWidth = 224;
-    public int imageHeight = 224;
+    public Camera exteriorCamera2;           // Drag exterior_camera_2 here (Optional)
+    public int imageWidth = 480;
+    public int imageHeight = 360;
+    public int topCameraImageWidth = 950;
+    public int topCameraImageHeight = 550;
 
     [Header("Robot Joints & Gripper (Real FR3)")]
     public Transform robotRoot;             // Drag your real physics fr3 here
@@ -28,10 +31,15 @@ public class DataLogger : MonoBehaviour
     public int recordedStepCount = 0;
     public int savedEpisodesCount = 0;
 
+    [Header("Optional Surgical Task Selector (Leave empty for 2-camera ball mode)")]
+    public SurgicalTaskSelector taskSelector;
+
     private List<ArticulationBody> armJoints = new List<ArticulationBody>();
     private RenderTexture wristRT;
     private RenderTexture exteriorRT;
+    private RenderTexture exteriorRT_2;
     private Texture2D readbackTex;
+    private Texture2D readbackTexTopDown;
 
     private string currentTempEpisodeDir;
     private StringBuilder csvBuffer;
@@ -60,6 +68,12 @@ public class DataLogger : MonoBehaviour
         exteriorRT = new RenderTexture(imageWidth, imageHeight, 24, RenderTextureFormat.ARGB32);
         readbackTex = new Texture2D(imageWidth, imageHeight, TextureFormat.RGB24, false);
 
+        if (exteriorCamera2 != null)
+        {
+            exteriorRT_2 = new RenderTexture(topCameraImageWidth, topCameraImageHeight, 24, RenderTextureFormat.ARGB32);
+            readbackTexTopDown = new Texture2D(topCameraImageWidth, topCameraImageHeight, TextureFormat.RGB24, false);
+        }
+
         Directory.CreateDirectory(outputDirectory);
 
         // Find the next available episode index so new runs append instead of overwriting.
@@ -80,12 +94,29 @@ public class DataLogger : MonoBehaviour
         Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "wrist_image"));
         Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "exterior_image"));
 
+        if (exteriorCamera2 != null)
+            Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "topdown_image"));
+
+
         csvBuffer = new StringBuilder();
-        csvBuffer.AppendLine(
+        if (taskSelector != null)
+        {
+            csvBuffer.AppendLine(
+                "step,timestamp," +
+                "state_j0,state_j1,state_j2,state_j3,state_j4,state_j5,state_j6,state_gripper," +
+                "state_x_tool,state_y_tool,state_x_tray,state_y_tray," +
+                "action_j0,action_j1,action_j2,action_j3,action_j4,action_j5,action_j6,action_gripper"
+            );
+        }
+        else
+        {
+            csvBuffer.AppendLine(
             "step,timestamp," +
             "state_j0,state_j1,state_j2,state_j3,state_j4,state_j5,state_j6,state_gripper," +
             "action_j0,action_j1,action_j2,action_j3,action_j4,action_j5,action_j6,action_gripper"
-        );
+            );
+        }
+        
 
         isRecording = true;
         recordCoroutine = StartCoroutine(RecordLoop());
@@ -102,6 +133,13 @@ public class DataLogger : MonoBehaviour
         if (success && recordedStepCount > 10)
         {
             File.WriteAllText(Path.Combine(currentTempEpisodeDir, "trajectory.csv"), csvBuffer.ToString());
+
+            // Save per-episode prompt for multi-task LeRobot conversion
+            string promptToSave = (taskSelector != null && !string.IsNullOrEmpty(taskSelector.currentPrompt))
+                ? taskSelector.currentPrompt
+                : languagePrompt;
+            File.WriteAllText(Path.Combine(currentTempEpisodeDir, "task.txt"), promptToSave);
+            // 
 
             string finalEpisodeDir = Path.Combine(outputDirectory, $"episode_{savedEpisodesCount:D5}");
             if (Directory.Exists(finalEpisodeDir))
@@ -137,8 +175,14 @@ public class DataLogger : MonoBehaviour
         string stepName = $"frame_{recordedStepCount:D5}.png";
 
         // 1. Capture synchronized RGB frames from both cameras
-        SaveCameraFrame(wristCamera, wristRT, Path.Combine(currentTempEpisodeDir, "wrist_image", stepName));
-        SaveCameraFrame(exteriorCamera, exteriorRT, Path.Combine(currentTempEpisodeDir, "exterior_image", stepName));
+        SaveCameraFrame(wristCamera, wristRT, readbackTex, Path.Combine(currentTempEpisodeDir, "wrist_image", stepName));
+        SaveCameraFrame(exteriorCamera, exteriorRT, readbackTex, Path.Combine(currentTempEpisodeDir, "exterior_image", stepName));
+        
+        if (exteriorCamera2 != null)
+        {
+            SaveCameraFrame(exteriorCamera2, exteriorRT_2, readbackTexTopDown, Path.Combine(currentTempEpisodeDir, "topdown_image", stepName));
+        }
+        
 
         // 2. Read 8D Proprioceptive State (7 joint angles in radians + total gripper width in meters)
         float[] state = new float[8];
@@ -161,20 +205,50 @@ public class DataLogger : MonoBehaviour
         action[7] = leftTarget + rightTarget;
 
         // 3. Append row to trajectory CSV
-        csvBuffer.AppendFormat(
-            System.Globalization.CultureInfo.InvariantCulture,
-            "{0},{1:F4}," +
-            "{2:F6},{3:F6},{4:F6},{5:F6},{6:F6},{7:F6},{8:F6},{9:F6}," +
-            "{10:F6},{11:F6},{12:F6},{13:F6},{14:F6},{15:F6},{16:F6},{17:F6}\n",
-            recordedStepCount, elapsedTime,
-            state[0], state[1], state[2], state[3], state[4], state[5], state[6], state[7],
-            action[0], action[1], action[2], action[3], action[4], action[5], action[6], action[7]
-        );
+        if (taskSelector != null && taskSelector.selectedInstrument != null && taskSelector.destinationTray != null)
+        {
+            Vector2 toolXY = WorldToRobotBasePlanar(taskSelector.selectedInstrument.rb.transform.position);
+            Vector2 trayXY = WorldToRobotBasePlanar(taskSelector.destinationTray.position);
+
+            csvBuffer.AppendFormat(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "{0},{1:F4}," +
+                "{2:F6},{3:F6},{4:F6},{5:F6},{6:F6},{7:F6},{8:F6},{9:F6}," +
+                "{10:F6},{11:F6},{12:F6},{13:F6}," +
+                "{14:F6},{15:F6},{16:F6},{17:F6},{18:F6},{19:F6},{20:F6},{21:F6}\n",
+                recordedStepCount, elapsedTime,
+                state[0], state[1], state[2], state[3], state[4], state[5], state[6], state[7],
+                toolXY.x, toolXY.y, trayXY.x, trayXY.y,
+                action[0], action[1], action[2], action[3], action[4], action[5], action[6], action[7]
+            );
+        }
+        else
+        {
+            csvBuffer.AppendFormat(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "{0},{1:F4}," +
+                "{2:F6},{3:F6},{4:F6},{5:F6},{6:F6},{7:F6},{8:F6},{9:F6}," +
+                "{10:F6},{11:F6},{12:F6},{13:F6},{14:F6},{15:F6},{16:F6},{17:F6}\n",
+                recordedStepCount, elapsedTime,
+                state[0], state[1], state[2], state[3], state[4], state[5], state[6], state[7],
+                action[0], action[1], action[2], action[3], action[4], action[5], action[6], action[7]
+            );
+        }
 
         recordedStepCount++;
     }
 
-    void SaveCameraFrame(Camera cam, RenderTexture rt, string filePath)
+    Vector2 WorldToRobotBasePlanar(Vector3 worldPos)
+    {
+        if (robotRoot != null)
+        {
+            Vector3 localPos = robotRoot.InverseTransformPoint(worldPos);
+            return new Vector2(localPos.z, -localPos.x);
+        }
+        return new Vector2(worldPos.z, -worldPos.x);
+    }
+
+    void SaveCameraFrame(Camera cam, RenderTexture rt, Texture2D tex, string filePath)
     {
         RenderTexture prevTarget = cam.targetTexture;
         RenderTexture prevActive = RenderTexture.active;
@@ -183,22 +257,23 @@ public class DataLogger : MonoBehaviour
         cam.Render();
 
         RenderTexture.active = rt;
-        readbackTex.ReadPixels(new Rect(0, 0, imageWidth, imageHeight), 0, 0);
-        readbackTex.Apply();
+        tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+        tex.Apply();
 
         cam.targetTexture = prevTarget;
         RenderTexture.active = prevActive;
 
-        File.WriteAllBytes(filePath, readbackTex.EncodeToPNG());
+        File.WriteAllBytes(filePath, tex.EncodeToPNG());
     }
 
     void WriteDatasetMetadata()
     {
+        int stateDim = (taskSelector != null) ? 12 : 8; // if surgerical method, then 12 states, or else only 8 states.
         string metaPath = Path.Combine(outputDirectory, "dataset_info.json");
         string json = "{\n" +
                       $"  \"fps\": {recordHz},\n" +
                       $"  \"image_size\": [{imageWidth}, {imageHeight}],\n" +
-                      $"  \"state_dim\": 8,\n" +
+                      $"  \"state_dim\": {stateDim},\n" +
                       $"  \"action_dim\": 8,\n" +
                       $"  \"prompt\": \"{languagePrompt}\"\n" +
                       "}";
@@ -209,5 +284,6 @@ public class DataLogger : MonoBehaviour
     {
         if (wristRT != null) wristRT.Release();
         if (exteriorRT != null) exteriorRT.Release();
+        if (exteriorRT_2 != null) exteriorRT_2.Release();
     }
 }

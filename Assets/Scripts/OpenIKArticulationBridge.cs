@@ -6,10 +6,16 @@ public class OpenIKArticulationBridge : MonoBehaviour
     [Header("Ghost Rig Reference")]
     public Transform ghostRoot; // Drag fr3 (1) here
 
+    [Header("Optional Wrist Lock")]
+    public bool lockJoint7Rotation = true; // Keeps gripper fingers strictly aligned without spinning
+
     private List<ArticulationBody> physJoints = new List<ArticulationBody>();
     private List<Transform> ghostJoints = new List<Transform>();
     private List<Quaternion> initialGhostRotations = new List<Quaternion>();
     private List<Vector3> localAxes = new List<Vector3>();
+
+    private List<float> prevRawAngles = new List<float>();
+    private List<float> continuousAngles = new List<float>();
 
     void Start()
     {
@@ -37,6 +43,10 @@ public class OpenIKArticulationBridge : MonoBehaviour
                 // Match the exact rotation axis of this URDF link's ArticulationBody
                 Vector3 axis = (articulationBody.anchorRotation * Vector3.right).normalized;
                 localAxes.Add(axis);
+
+                // initialize both the lists
+                prevRawAngles.Add(0f);
+                continuousAngles.Add(0f);
             }
         }
     }
@@ -45,6 +55,15 @@ public class OpenIKArticulationBridge : MonoBehaviour
     {
         for (int i = 0; i < physJoints.Count; i++)
         {
+            // prevent the hand to spin during moving
+            //if (lockJoint7Rotation && i == 6)
+            //{
+            //    var j7Drive = physJoints[i].xDrive;
+            //    j7Drive.target = 0f;
+            //    physJoints[i].xDrive = j7Drive;
+            //    continue;
+            //}
+
             Quaternion deltaRot = Quaternion.Inverse(initialGhostRotations[i]) * ghostJoints[i].localRotation;
             deltaRot.ToAngleAxis(out float angleDeg, out Vector3 rotAxis);
 

@@ -11,6 +11,7 @@ public class SurgicalTaskSelector : MonoBehaviour
         public float fingerClosedTarget;
         [HideInInspector] public float restY;
         [HideInInspector] public float restZ;
+        [HideInInspector] public Quaternion initialRotation;
     }
 
     [Header("Instruments & Workspace")]
@@ -41,6 +42,7 @@ public class SurgicalTaskSelector : MonoBehaviour
             {
                 item.restY = item.rb.transform.position.y;
                 item.restZ = item.rb.transform.position.z;
+                item.initialRotation = item.rb.transform.rotation;
 
                 BoxCollider box = item.rb.GetComponentInChildren<BoxCollider>();
                 if (box != null)
@@ -70,19 +72,20 @@ public class SurgicalTaskSelector : MonoBehaviour
         // 1. Reset all instruments (without touching rotation)
         foreach (var item in instruments)
         {
-            
+            item.rb.transform.SetParent(null);
             if (!item.rb.isKinematic)
             {
                 item.rb.velocity = Vector3.zero;
                 item.rb.angularVelocity = Vector3.zero;
             }
             item.rb.isKinematic = true;
+            item.rb.transform.rotation = item.initialRotation;
         }
 
         // 2. Randomly pick 1 target instrument
         int chosenIndex = Random.Range(0, count);
         selectedInstrument = instruments[chosenIndex];
-        selectedInstrument.rb.transform.SetParent(null);
+        
         currentPrompt = $"Pick up the {selectedInstrument.toolName} and place it on the tray";
 
         // 3. Shuffle lane order so tools appear in different left-to-right orders every episode
