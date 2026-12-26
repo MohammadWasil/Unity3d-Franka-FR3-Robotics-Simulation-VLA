@@ -6942,6 +6942,7 @@ GameObject:
   - component: {fileID: 528621061}
   - component: {fileID: 528621060}
   - component: {fileID: 528621063}
+  - component: {fileID: 528621064}
   m_Layer: 0
   m_Name: table_2
   m_TagString: Untagged
@@ -7028,6 +7029,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7227129179611170996, guid: cc53025c23168e348b8ed00420d50027, type: 3}
+--- !u!114 &528621064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528621058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 7
 --- !u!1 &528684386
 GameObject:
   m_ObjectHideFlags: 8
@@ -16238,6 +16252,67 @@ PrefabInstance:
     - {fileID: 8025606219209713322, guid: bdc68f4263634de41a18c77cab59cec3, type: 3}
     m_AddedGameObjects: []
   m_SourcePrefab: {fileID: 100100000, guid: bdc68f4263634de41a18c77cab59cec3, type: 3}
+--- !u!1 &1147289872
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1147289874}
+  - component: {fileID: 1147289873}
+  m_Layer: 0
+  m_Name: MaskCapture
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1147289873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1147289872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b79c1b43a0d0e0e4d80aaa7491cf086e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wristCamera: {fileID: 766430709}
+  exteriorCamera2: {fileID: 273846087}
+  segmentationShader: {fileID: 4800000, guid: ab861da9d99b22b459d0689f3d413900, type: 3}
+  robotRoot: {fileID: 1203808120}
+  rootArticulation: {fileID: 1203808123}
+  leftFinger: {fileID: 1309711270}
+  rightFinger: {fileID: 516839832}
+  destinationTray: {fileID: 1617780439}
+  tools:
+  - {fileID: 1265470620793457392}
+  - {fileID: 373663644811368678}
+  - {fileID: 5251339848706088159}
+  - {fileID: 6361140550372977434}
+  - {fileID: 555626917682311893}
+  datasetRoot: D:/ML/RobotLearning/dataset_fr3_pick_place
+  startEpisode: 0
+  endEpisode: 1
+--- !u!4 &1147289874
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1147289872}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.9458566, y: 0.7243995, z: 0.32172748}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 10
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1147406004
 GameObject:
   m_ObjectHideFlags: 8
@@ -17317,6 +17392,7 @@ MonoBehaviour:
   imageHeight: 360
   topCameraImageWidth: 950
   topCameraImageHeight: 550
+  segmentationShader: {fileID: 4800000, guid: ab861da9d99b22b459d0689f3d413900, type: 3}
   robotRoot: {fileID: 207024080}
   leftFinger: {fileID: 1309711270}
   rightFinger: {fileID: 516839832}
@@ -17409,7 +17485,7 @@ MonoBehaviour:
   liftHeight: 0.35
   placeHeightOffset: 0.04
   moveSpeed: 0.35
-  totalEpisodes: 100
+  totalEpisodes: 20
   currentEpisode: 0
   successfulEpisodes: 0
   currentStage: Initializing
@@ -19471,12 +19547,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1337919224}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e3655d97643733742acd0a46095324bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ikTarget: {fileID: 0}
+  ikTarget: {fileID: 1617780439}
   endEffectorTCP: {fileID: 549965084}
   stepGain: 0.15
   damping: 0.05
@@ -23691,6 +23767,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 1384598064818046468, guid: b45e713be826fb548b8a4add5756d0a8, type: 3}
+--- !u!114 &1617780443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302126023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 6
 --- !u!1 &1621149758
 GameObject:
   m_ObjectHideFlags: 8
@@ -30012,6 +30101,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7227129179611170996, guid: cc53025c23168e348b8ed00420d50027, type: 3}
+--- !u!114 &2078376574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078376566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 8
 --- !u!1001 &2083085187
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31350,6 +31452,7 @@ GameObject:
   - component: {fileID: 5131478847672306477}
   - component: {fileID: 5563443741074170351}
   - component: {fileID: 5563443741074170352}
+  - component: {fileID: 5563443741074170353}
   m_Layer: 0
   m_Name: 'Atraumatic tweezers DeBakey '
   m_TagString: Untagged
@@ -31401,6 +31504,7 @@ GameObject:
   - component: {fileID: 3543981084532791018}
   - component: {fileID: 6877064289800746373}
   - component: {fileID: 6877064289800746374}
+  - component: {fileID: 6877064289800746375}
   m_Layer: 0
   m_Name: Retractor Roux
   m_TagString: Untagged
@@ -31514,6 +31618,7 @@ GameObject:
   - component: {fileID: 3143175560944507445}
   - component: {fileID: 8157405899363267305}
   - component: {fileID: 8157405899363267306}
+  - component: {fileID: 8157405899363267307}
   m_Layer: 0
   m_Name: Needle holder DeBakey
   m_TagString: Untagged
@@ -31576,6 +31681,7 @@ GameObject:
   - component: {fileID: 7720807401756191708}
   - component: {fileID: 7969888529223515751}
   - component: {fileID: 7969888529223515752}
+  - component: {fileID: 7969888529223515753}
   m_Layer: 0
   m_Name: Scalpel handle Nr. 3
   m_TagString: Untagged
@@ -31635,6 +31741,19 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.00025203495, y: 0.0001503145, z: 0.0020418903}
   m_Center: {x: 0.000066960005, y: -0.00000012137927, z: 0.0009767797}
+--- !u!114 &5563443741074170353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669751978556225872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 2
 --- !u!4 &6361140550372977434
 Transform:
   m_ObjectHideFlags: 0
@@ -31729,6 +31848,19 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.00030037857, y: 0.00035140937, z: 0.0014790404}
   m_Center: {x: 2.3283064e-10, y: 0.000027214717, z: -0.0000008896738}
+--- !u!114 &6877064289800746375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2737645489875339458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 5
 --- !u!23 &7720807401756191708
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -31808,6 +31940,19 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.00013155126, y: 0.00006779128, z: 0.0021006926}
   m_Center: {x: 4.6100465e-10, y: 0.000014095481, z: 0.0000015703589}
+--- !u!114 &7969888529223515753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5134770845626253423}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 1
 --- !u!33 &8157405899363267304
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -31845,6 +31990,19 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.0016785278, y: 0.00095199613, z: 0.034990594}
   m_Center: {x: 0.000072126815, y: 0.00025132473, z: -0.012771534}
+--- !u!114 &8157405899363267307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4265841025418196962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 3
 --- !u!1 &8869957206291385403
 GameObject:
   m_ObjectHideFlags: 0
@@ -31858,6 +32016,7 @@ GameObject:
   - component: {fileID: 6416285094795433368}
   - component: {fileID: 8869957206291385404}
   - component: {fileID: 8869957206291385405}
+  - component: {fileID: 8869957206291385406}
   m_Layer: 0
   m_Name: Retractor Langenbeck
   m_TagString: Untagged
@@ -31894,3 +32053,16 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.00030129473, y: 0.00017525985, z: 0.0019273913}
   m_Center: {x: -0.0000000011827797, y: 0.000016145781, z: -0.00011490017}
+--- !u!114 &8869957206291385406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8869957206291385403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b35eb623aad27443aa095bac8645128, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  classId: 4
