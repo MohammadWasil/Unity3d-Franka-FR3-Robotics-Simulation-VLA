@@ -16,6 +16,9 @@ public class DataLogger : MonoBehaviour
     public int topCameraImageWidth = 950;
     public int topCameraImageHeight = 550;
 
+    [Header("Segmentation Mask Settings")]  // [MASK]
+    public Shader segmentationShader;       // [MASK] Drag Hidden/SegmentationID here
+
     [Header("Robot Joints & Gripper (Real FR3)")]
     public Transform robotRoot;             // Drag your real physics fr3 here
     public ArticulationBody leftFinger;     // fr3_leftfinger
@@ -40,6 +43,12 @@ public class DataLogger : MonoBehaviour
     private RenderTexture exteriorRT_2;
     private Texture2D readbackTex;
     private Texture2D readbackTexTopDown;
+
+    // [MASK] Pre-allocated zero-GC single-channel uint8 mask buffers
+    private RenderTexture wristMaskRT;
+    private RenderTexture topDownMaskRT;
+    private Texture2D readbackMaskWrist;
+    private Texture2D readbackMaskTopDown;
 
     private string currentTempEpisodeDir;
     private StringBuilder csvBuffer;
@@ -68,10 +77,35 @@ public class DataLogger : MonoBehaviour
         exteriorRT = new RenderTexture(imageWidth, imageHeight, 24, RenderTextureFormat.ARGB32);
         readbackTex = new Texture2D(imageWidth, imageHeight, TextureFormat.RGB24, false);
 
+        // [MASK] Non-MSAA RenderTexture + R8 single-channel uint8 Texture2D for wrist camera
+        if (segmentationShader != null)
+        {
+            //wristMaskRT = new RenderTexture(imageWidth, imageHeight, 24, RenderTextureFormat.ARGB32);
+            wristMaskRT = new RenderTexture(imageWidth, imageHeight, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+
+            wristMaskRT.antiAliasing = 1;
+            wristMaskRT.filterMode = FilterMode.Point;
+            readbackMaskWrist = new Texture2D(imageWidth, imageHeight, TextureFormat.R8, false);
+            //readbackMaskWrist = new Texture2D(imageWidth, imageHeight, TextureFormat.RGB24, false); // to have coloured segmentation, for visualization
+        }
+
         if (exteriorCamera2 != null)
         {
             exteriorRT_2 = new RenderTexture(topCameraImageWidth, topCameraImageHeight, 24, RenderTextureFormat.ARGB32);
             readbackTexTopDown = new Texture2D(topCameraImageWidth, topCameraImageHeight, TextureFormat.RGB24, false);
+
+            // [MASK] Non-MSAA RenderTexture + R8 single-channel uint8 Texture2D for top-down camera
+            if (segmentationShader != null)
+            {
+                //topDownMaskRT = new RenderTexture(topCameraImageWidth, topCameraImageHeight, 24, RenderTextureFormat.ARGB32);
+                topDownMaskRT = new RenderTexture(topCameraImageWidth, topCameraImageHeight, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                topDownMaskRT.antiAliasing = 1;
+                topDownMaskRT.filterMode = FilterMode.Point;
+                readbackMaskTopDown = new Texture2D(topCameraImageWidth, topCameraImageHeight, TextureFormat.R8, false);
+                //readbackMaskTopDown = new Texture2D(topCameraImageWidth, topCameraImageHeight, TextureFormat.RGB24, false); // to have coloured segmentation, for visualization, renders all r,g and b values.
+
+
+            }
         }
 
         Directory.CreateDirectory(outputDirectory);
@@ -94,9 +128,15 @@ public class DataLogger : MonoBehaviour
         Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "wrist_image"));
         Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "exterior_image"));
 
-        if (exteriorCamera2 != null)
-            Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "topdown_image"));
+        if (segmentationShader != null) // [MASK]
+            Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "wrist_mask"));
 
+        if (exteriorCamera2 != null)
+        {
+            Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "topdown_image"));
+            if (segmentationShader != null) // [MASK]
+                Directory.CreateDirectory(Path.Combine(currentTempEpisodeDir, "topdown_mask"));
+        }
 
         csvBuffer = new StringBuilder();
         if (taskSelector != null)
@@ -177,10 +217,21 @@ public class DataLogger : MonoBehaviour
         // 1. Capture synchronized RGB frames from both cameras
         SaveCameraFrame(wristCamera, wristRT, readbackTex, Path.Combine(currentTempEpisodeDir, "wrist_image", stepName));
         SaveCameraFrame(exteriorCamera, exteriorRT, readbackTex, Path.Combine(currentTempEpisodeDir, "exterior_image", stepName));
-        
+
+        // [MASK] Capture wrist segmentation mask (480x360)
+        if (segmentationShader != null)
+        {
+            SaveCameraMask(wristCamera, wristMaskRT, readbackMaskWrist, Path.Combine(currentTempEpisodeDir, "wrist_mask", stepName));
+        }
+
         if (exteriorCamera2 != null)
         {
             SaveCameraFrame(exteriorCamera2, exteriorRT_2, readbackTexTopDown, Path.Combine(currentTempEpisodeDir, "topdown_image", stepName));
+            // [MASK] Capture top-down segmentation mask (950x550)
+            if (segmentationShader != null)
+            {
+                SaveCameraMask(exteriorCamera2, topDownMaskRT, readbackMaskTopDown, Path.Combine(currentTempEpisodeDir, "topdown_mask", stepName));
+            }
         }
         
 
@@ -263,6 +314,27 @@ public class DataLogger : MonoBehaviour
         cam.targetTexture = prevTarget;
         RenderTexture.active = prevActive;
 
+        File.WriteAllBytes(filePath, tex.EncodeToPNG());
+    }
+
+    // [MASK] Renders single-channel uint8 ClassID PNG with no MSAA or lighting
+    void SaveCameraMask(Camera cam, RenderTexture rt, Texture2D tex, string filePath)
+    {
+        RenderTexture prevTarget = cam.targetTexture;
+        RenderTexture prevActive = RenderTexture.active;
+        CameraClearFlags prevFlags = cam.clearFlags;
+        Color prevBg = cam.backgroundColor;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Color.black; // Pixel value 0 = Background
+        cam.targetTexture = rt;
+        cam.RenderWithShader(segmentationShader, "");
+        RenderTexture.active = rt;
+        tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+        tex.Apply();
+        cam.targetTexture = prevTarget;
+        cam.clearFlags = prevFlags;
+        cam.backgroundColor = prevBg;
+        RenderTexture.active = prevActive;
         File.WriteAllBytes(filePath, tex.EncodeToPNG());
     }
 
